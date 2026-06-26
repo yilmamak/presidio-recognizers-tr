@@ -1,0 +1,110 @@
+# Presidio YAML registry — Turkish (TR) recognizers (no-code path)
+#
+# Load with:
+#   from presidio_analyzer import RecognizerRegistry
+#   registry = RecognizerRegistry()
+#   registry.add_recognizers_from_yaml("recognizers-tr.yaml")
+#
+# NOTE: YAML custom recognizers are pattern + context only. They CANNOT run the
+# checksum validation that the Python package performs (TCKN / IBAN / VKN).
+# For checksum-validated, lower-false-positive detection, prefer the Python
+# package:  from presidio_recognizers_tr import load_tr_recognizers
+#
+# Because there is no checksum gate here, the pattern scores are kept moderate
+# and you should rely on Presidio's context enhancement and a decision process.
+
+supported_languages:
+  - tr
+global_regex_flags: 26  # re.IGNORECASE | re.MULTILINE | re.DOTALL
+
+recognizers:
+  - name: "TurkishIdRecognizer"
+    supported_language: "tr"
+    supported_entity: "TR_TC_KIMLIK_NO"
+    patterns:
+      - name: "tc_kimlik_no"
+        regex: "(?<!\\d)[1-9]\\d{10}(?!\\d)"
+        score: 0.4
+    context:
+      - tc
+      - tckn
+      - kimlik
+      - vatandaşlık
+      - nüfus
+
+  - name: "TurkishIbanRecognizer"
+    supported_language: "tr"
+    supported_entity: "TR_IBAN"
+    patterns:
+      - name: "tr_iban"
+        regex: "\\bTR\\d{2}(?:[ ]?\\d){22}\\b"
+        score: 0.5
+    context:
+      - iban
+      - hesap
+      - banka
+      - havale
+      - eft
+
+  - name: "TurkishVknRecognizer"
+    supported_language: "tr"
+    supported_entity: "TR_VKN"
+    patterns:
+      - name: "tr_vkn"
+        regex: "(?<!\\d)\\d{10}(?!\\d)"
+        score: 0.15
+    context:
+      - vkn
+      - vergi
+      - vergi no
+      - vergi kimlik
+      - vergi dairesi
+
+  - name: "TurkishPhoneRecognizer"
+    supported_language: "tr"
+    supported_entity: "TR_PHONE_NUMBER"
+    patterns:
+      - name: "tr_mobile"
+        regex: "(?<![\\w])(?:\\+90[ ]?|0090[ ]?|0)?5\\d{2}[ ]?\\d{3}[ ]?\\d{2}[ ]?\\d{2}(?![\\w])"
+        score: 0.4
+      - name: "tr_landline"
+        regex: "(?<![\\w])(?:\\+90[ ]?|0090[ ]?|0)?[234]\\d{2}[ ]?\\d{3}[ ]?\\d{2}[ ]?\\d{2}(?![\\w])"
+        score: 0.35
+    context:
+      - telefon
+      - tel
+      - gsm
+      - cep
+      - numara
+      - faks
+
+  - name: "TurkishLicensePlateRecognizer"
+    supported_language: "tr"
+    supported_entity: "TR_LICENSE_PLATE"
+    patterns:
+      - name: "tr_plate"
+        regex: "(?<![\\w])(?:0[1-9]|[1-7]\\d|8[01])[ ]?[A-Za-z]{1,3}[ ]?\\d{2,5}(?![\\w])"
+        score: 0.4
+    context:
+      - plaka
+      - araç
+      - ruhsat
+      - araba
+
+  - name: "TurkishSgkRecognizer"
+    supported_language: "tr"
+    supported_entity: "TR_SGK_NO"
+    patterns:
+      - name: "tr_sgk_grouped"
+        regex: "(?<![\\w-])\\d{1,2}[- ]\\d{3,4}[- ]\\d{2}[- ]\\d{6,7}(?:[- ]\\d{2,3}){1,3}(?![\\w-])"
+        score: 0.5
+      - name: "tr_sgk_bare"
+        regex: "(?<!\\d)\\d{13,26}(?!\\d)"
+        score: 0.1
+    context:
+      - sgk
+      - sigorta
+      - sicil
+      - işyeri sicil
+      - ssk
+      - emekli
